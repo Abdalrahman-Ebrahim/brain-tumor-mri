@@ -2,6 +2,18 @@ import { Client, handle_file } from "@gradio/client";
 
 const SPACE_URL = "https://abdalrahmanghanam-brain-tumor-mri.hf.space";
 
+const CLASS_KEYS = {
+    glioma: "glioma",
+    meningioma: "meningioma",
+    "no tumor": "notumor",
+    notumor: "notumor",
+    pituitary: "pituitary",
+};
+
+function normalize(name) {
+    return CLASS_KEYS[String(name).trim().toLowerCase()];
+}
+
 export default async function handler(req, res) {
     if (req.method !== "POST") {
         return res.status(405).json({ detail: "Method not allowed." });
@@ -25,13 +37,16 @@ export default async function handler(req, res) {
         const result = await client.predict("/predict", [handle_file(blob)]);
 
         const [, label, gradcam] = result.data;
-        const confidences = label?.confidences || [];
-        const top = confidences.reduce((a, b) => (a.confidence >= b.confidence ? a : b));
 
-        const probabilities = {};
-        confidences.forEach(({ label: name, confidence }) => {
-            probabilities[name] = confidence;
+        const probabilities = { glioma: 0, meningioma: 0, notumor: 0, pituitary: 0 };
+        (label?.confidences || []).forEach(({ label: name, confidence }) => {
+            const key = normalize(name);
+            if (key) probabilities[key] = Number(confidence) || 0;
         });
+
+        const predicted = Object.keys(probabilities).reduce((a, b) =>
+            probabilities[a] >= probabilities[b] ? a : b
+        );
 
         const gradcamUrl = gradcam?.url || gradcam;
         const imgResponse = await fetch(gradcamUrl, {
@@ -41,8 +56,8 @@ export default async function handler(req, res) {
         const imgBase64 = Buffer.from(await imgResponse.arrayBuffer()).toString("base64");
 
         return res.status(200).json({
-            prediction: top.label,
-            confidence: top.confidence,
+            prediction: predicted,
+            confidence: probabilities[predicted],
             probabilities,
             gradcam_url: `data:${imgType};base64,${imgBase64}`,
         });
