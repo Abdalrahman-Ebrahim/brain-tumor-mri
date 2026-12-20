@@ -1,0 +1,8 @@
+{
+    "name": "brain-tumor-mri-web",
+    "private": true,
+    "type": "module",
+    "dependencies": {
+        "@gradio/client": "latest"
+    }
+}

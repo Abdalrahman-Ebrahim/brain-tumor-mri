@@ -1,13 +1,10 @@
 (() => {
-    const SPACE_URL = "https://abdalrahmanghanam-brain-tumor-mri.hf.space";
     const COMPARISON_URL =
         "https://raw.githubusercontent.com/Abdalrahman-Ebrahim/brain-tumor-mri/main/reports/model_comparison.json";
-    const GRADIO_CLIENT_URL = "https://cdn.jsdelivr.net/npm/@gradio/client/+esm";
 
     const LABELS = { glioma: "Glioma", meningioma: "Meningioma", notumor: "No tumor", pituitary: "Pituitary" };
     const CLASSES = Object.keys(LABELS);
-    const KEY_BY_LABEL = Object.fromEntries(Object.entries(LABELS).map(([k, v]) => [v, k]));
-    const MAX_BYTES = 10 * 1024 * 1024;
+    const MAX_BYTES = 3 * 1024 * 1024;
     const ALLOWED = ["image/png", "image/jpeg"];
     const LOW_CONFIDENCE = 0.7;
 
@@ -43,7 +40,6 @@
     let current = null;
     let comparisonData = null;
     let f1Chart = null;
-    let clientPromise = null;
 
     function showState(name) {
         Object.entries(el.states).forEach(([key, node]) => node.classList.toggle("hidden", key !== name));
@@ -56,41 +52,31 @@
 
     function validate(file) {
         if (!ALLOWED.includes(file.type)) return "Only PNG and JPEG images are supported.";
-        if (file.size > MAX_BYTES) return "The file is larger than 10 MB.";
+        if (file.size > MAX_BYTES) return "The file is larger than 3 MB.";
         return null;
     }
 
-    function getClient() {
-        if (!clientPromise) {
-            clientPromise = import(GRADIO_CLIENT_URL)
-                .then((mod) => mod.Client.connect(SPACE_URL))
-                .catch((err) => {
-                    clientPromise = null;
-                    throw err;
-                });
-        }
-        return clientPromise;
+    function readAsDataURL(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Could not read the file."));
+            reader.readAsDataURL(file);
+        });
     }
 
     async function callSpace(file) {
-        const client = await getClient();
-        const result = await client.predict("/predict", [file]);
-        const [, label, image] = result.data;
-
-        const probabilities = Object.fromEntries(CLASSES.map((c) => [c, 0]));
-        (label?.confidences || []).forEach(({ label: name, confidence }) => {
-            const key = KEY_BY_LABEL[name];
-            if (key) probabilities[key] = confidence;
+        const image = await readAsDataURL(file);
+        const response = await fetch("/api/predict", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image, type: file.type }),
         });
-
-        const predicted = CLASSES.reduce((a, b) => (probabilities[a] >= probabilities[b] ? a : b));
-
-        return {
-            prediction: predicted,
-            confidence: probabilities[predicted],
-            probabilities,
-            gradcam_url: typeof image === "string" ? image : image?.url,
-        };
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.detail || "The analysis failed. Please try again.");
+        }
+        return data;
     }
 
     async function handleFile(file) {
@@ -114,22 +100,19 @@
             current.result = data;
             renderResult(data);
         } catch (err) {
-            showError(
-                "The analysis service is unavailable right now. Please try again in a moment. " +
-                (err?.message ? `(${err.message})` : "")
-            );
+            showError(err.message || "The analysis service is unavailable right now. Please try again.");
         }
     }
 
     function renderResult(data) {
         const pct = data.confidence * 100;
-        el.label.textContent = LABELS[data.prediction];
+        el.label.textContent = LABELS[data.prediction] || data.prediction;
         el.confidence.textContent = `${pct.toFixed(1)}%`;
         el.confidenceBar.style.width = `${pct.toFixed(1)}%`;
         el.confNote.classList.toggle("hidden", data.confidence >= LOW_CONFIDENCE);
 
         el.probs.innerHTML = "";
-        CLASSES.map((key) => ({ key, p: data.probabilities[key] }))
+        CLASSES.map((key) => ({ key, p: data.probabilities[key] || 0 }))
             .sort((a, b) => b.p - a.p)
             .forEach(({ key, p }) => {
                 const row = document.createElement("div");
@@ -146,15 +129,14 @@
         el.gradOriginal.src = current.url;
         el.gradOverlay.src = data.gradcam_url;
         el.dlPng.href = data.gradcam_url;
-        el.dlPng.target = "_blank";
-        el.dlPng.rel = "noopener";
+        el.dlPng.download = "gradcam.png";
 
         const header = ["file", "prediction", "confidence", ...CLASSES.map((k) => `p_${k}`)].join(",");
         const row = [
             current.file.name,
             data.prediction,
             data.confidence.toFixed(4),
-            ...CLASSES.map((k) => data.probabilities[k].toFixed(4)),
+            ...CLASSES.map((k) => (data.probabilities[k] || 0).toFixed(4)),
         ].join(",");
         if (el.dlCsv.dataset.url) URL.revokeObjectURL(el.dlCsv.dataset.url);
         const csvUrl = URL.createObjectURL(new Blob([`${header}\n${row}\n`], { type: "text/csv" }));
