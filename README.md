@@ -1,66 +1,93 @@
-<h1 align="center">🧠 Brain Tumor MRI Classification</h1>
+<div align="center">
 
-<p align="center">
-  An end-to-end computer vision application that classifies brain MRI scans<br>
-  into four classes, with Grad-CAM explanations and a Streamlit web interface.
-</p>
+# 🧠 Brain Tumor MRI Classification
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11-blue" alt="Python">
-  <img src="https://img.shields.io/badge/PyTorch-ResNet18-EE4C2C" alt="PyTorch">
-  <img src="https://img.shields.io/badge/Streamlit-App-FF4B4B" alt="Streamlit">
-  <img src="https://img.shields.io/badge/Test%20Accuracy-95.81%25-brightgreen" alt="Test accuracy">
-</p>
+**Explainable deep learning for brain tumor detection from MRI scans**
+
+Classify brain MRI scans into four categories, and see exactly which regions drove each decision with Grad-CAM heatmaps.
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-brain--tumor--mri--web.vercel.app-0f766e?style=for-the-badge&logo=vercel&logoColor=white)](https://brain-tumor-mri-web.vercel.app)
+[![Hugging Face Space](https://img.shields.io/badge/Hugging%20Face-Space-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/AbdalrahmanGhanam/brain-tumor-mri)
+[![Test Accuracy](https://img.shields.io/badge/Test%20Accuracy-95.81%25-2b5bb5?style=for-the-badge)](#-results)
+
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
+![PyTorch](https://img.shields.io/badge/PyTorch-ResNet18-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Server-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Gradio](https://img.shields.io/badge/Gradio-Space-FF7C00?style=flat-square)
+![License](https://img.shields.io/badge/License-Educational-lightgrey?style=flat-square)
 
 > ⚠️ **Disclaimer:** This project is for education and research only. It is **not a medical device** and must not be used for clinical diagnosis.
+
+</div>
+
+---
+
+## 📑 Table of Contents
+
+- [✨ Features](#-features)
+- [🖼️ Demo](#️-demo)
+- [🧩 How It Works](#-how-it-works)
+- [📊 Results](#-results)
+- [🔍 Explainability](#-explainability)
+- [🏗️ Architecture](#️-architecture)
+- [🗂️ Project Structure](#️-project-structure)
+- [📦 Dataset](#-dataset)
+- [⚙️ Installation](#️-installation)
+- [▶️ Run Locally](#️-run-locally)
+- [🚀 Deployment](#-deployment)
+- [⚠️ Limitations](#️-limitations)
+- [🔮 Future Work](#-future-work)
+- [👥 Team](#-team)
 
 ---
 
 ## ✨ Features
 
-- 📤 **Upload** a brain MRI image (PNG, JPG, JPEG)
-- 🎯 **Predict** one of four tumor classes with a confidence score
-- 🔥 **Explain** each prediction with a Grad-CAM heatmap
-- 📊 **Compare** the baseline CNN and ResNet18 on the same test set
-- 💾 **Download** the prediction (CSV) and the Grad-CAM image (PNG)
+- 🎯 **Four-class prediction:** glioma, meningioma, pituitary, and no tumor
+- 📈 **Confidence scores** with a probability bar for every class
+- 🔥 **Grad-CAM explanations** that highlight the regions behind each prediction
+- ⚖️ **Model comparison** between a baseline CNN and ResNet18 on the same test set
+- 🌗 **Light and dark themes** with a clean, accessible interface
+- 🔌 **Public API** running on Hugging Face Spaces
 
 ---
 
-## 🖼️ Application Preview
+## 🖼️ Demo
 
-### Before uploading an image
+![Prediction result with Grad-CAM explanation](docs/images/prediction.png)
 
-![Application home screen](docs/images/01_app_home.png)
-
-### After prediction, with Grad-CAM explanation
-
-![Prediction and Grad-CAM result](docs/images/02_app_prediction.png)
+🌐 **Try it live:** [brain-tumor-mri-web.vercel.app](https://brain-tumor-mri-web.vercel.app)
 
 ---
 
-## 🧩 Tech Stack
+## 🧩 How It Works
 
-| Area | Tools |
-|---|---|
-| Deep learning | PyTorch, torchvision |
-| Model | ResNet18 with ImageNet weights (transfer learning) |
-| Explainability | Grad-CAM (custom implementation) |
-| Evaluation | scikit-learn, pandas, NumPy |
-| Visualization | Matplotlib |
-| Web app | Streamlit |
+```
+ MRI scan ──► Preprocessing ──► ResNet18 ──► Class probabilities
+  (PNG/JPG)    (224×224, norm)   (fine-tuned)        │
+                                     │              ▼
+                                     └──────► Grad-CAM heatmap
+```
+
+1. **Upload** a brain MRI scan (PNG or JPEG, up to 3 MB).
+2. **Preprocess** the image to 224×224 with ImageNet normalization.
+3. **Predict** the class with a fine-tuned ResNet18.
+4. **Explain** the decision with a Grad-CAM heatmap over the last convolutional block.
 
 ---
 
 ## 📊 Results
 
-Evaluated on the held-out test set (1600 images, never used for training or model selection).
+Evaluated on a held-out test set of **1,600 images** that were never used for training or model selection.
+
+### 🏆 Overall accuracy
 
 | Model | Test Accuracy |
 |---|---|
 | Baseline CNN (trained from scratch) | 70.69% |
 | **ResNet18 (transfer learning)** | **95.81%** |
 
-### ResNet18 per-class performance
+### 🎯 ResNet18 per-class performance
 
 | Class | Precision | Recall | F1-score |
 |---|---|---|---|
@@ -69,11 +96,29 @@ Evaluated on the held-out test set (1600 images, never used for training or mode
 | notumor | 0.9592 | 1.0000 | 0.9792 |
 | pituitary | 0.9901 | 1.0000 | 0.9950 |
 
+> 💡 **Key insight:** glioma has perfect precision but its recall is 84%. Most missed glioma cases were predicted as meningioma or no tumor, which is the main weakness of the model.
+
 ---
 
 ## 🔍 Explainability
 
-Grad-CAM heatmaps are generated for every prediction. For misclassified glioma cases, some heatmaps focus on the skull or image borders instead of the tumor. This indicates **shortcut learning**, where the model relies on visual patterns outside the lesion.
+Every prediction comes with a **Grad-CAM** heatmap showing which regions influenced the decision. Warmer colors mean stronger influence.
+
+- ✅ **Correct glioma cases:** the heatmap focuses on the lesion itself, with high confidence.
+- ⚠️ **Some misclassified cases:** the heatmap falls on the skull, image borders, or background. This is **shortcut learning**, a known limitation that we report openly.
+
+---
+
+## 🏗️ Architecture
+
+| Layer | Technology |
+|---|---|
+| 🧠 Model | ResNet18 (ImageNet pretrained, fine-tuned) |
+| 🔥 Explainability | Grad-CAM (custom implementation) |
+| 🐍 Core | Python 3.11, PyTorch, torchvision |
+| ⚡ Inference API | Gradio on Hugging Face Spaces (ZeroGPU) |
+| 🌐 Frontend | HTML, Tailwind CSS, Chart.js, Vanilla JavaScript |
+| 🔁 Proxy | Vercel serverless function holding the access token |
 
 ---
 
@@ -81,51 +126,56 @@ Grad-CAM heatmaps are generated for every prediction. For misclassified glioma c
 
 ```
 brain-tumor-mri/
-├── app/                  # Streamlit web application
-├── data/
-│   ├── raw/              # Dataset (not included, see setup)
-│   └── processed/
-├── docs/images/          # Screenshots for this README
-├── models/               # Trained weights
-├── notebooks/            # EDA, preprocessing, training, evaluation, Grad-CAM
-├── reports/              # Figures and comparison results
+├── app.py                 # Hugging Face Space entry point (Gradio)
+├── server/
+│   └── main.py            # FastAPI server for local runs
+├── web/                   # Frontend deployed on Vercel
+│   ├── index.html
+│   ├── app.js
+│   ├── theme.js
+│   ├── package.json
+│   └── api/predict.js     # Serverless proxy to the Space
 ├── src/
-│   ├── data/             # Dataset loading and preprocessing
-│   ├── explain/          # Grad-CAM
-│   ├── models/           # CNN and ResNet18 definitions
-│   └── training/         # Training and evaluation loops
-├── requirements.txt
-└── README.md
+│   ├── data/              # Dataset loading and preprocessing
+│   ├── explain/           # Grad-CAM implementation
+│   ├── models/            # CNN and ResNet18 definitions
+│   └── training/          # Training loop and evaluation
+├── models/                # Trained weights
+├── notebooks/             # EDA, training, evaluation, Grad-CAM
+├── reports/               # Figures and model comparison data
+└── docs/images/           # Screenshots used in this README
 ```
 
 ---
 
 ## 📦 Dataset
 
-Download the dataset from Kaggle:
-👉 [Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset)
+**Source:** [Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset) on Kaggle.
 
-Extract it so the folder looks like this:
+| Split | glioma | meningioma | notumor | pituitary | Total |
+|---|---|---|---|---|---|
+| Training | 1400 | 1400 | 1400 | 1400 | 5600 |
+| Testing | 400 | 400 | 400 | 400 | 1600 |
+
+Download the dataset and place it so the folders look like this:
 
 ```
 data/raw/
 ├── Training/
-│   ├── glioma/
-│   ├── meningioma/
-│   ├── notumor/
-│   └── pituitary/
+│   ├── glioma/  meningioma/  notumor/  pituitary/
 └── Testing/
-    ├── glioma/
-    ├── meningioma/
-    ├── notumor/
-    └── pituitary/
+    ├── glioma/  meningioma/  notumor/  pituitary/
 ```
 
 ---
 
 ## ⚙️ Installation
 
+**Requirements:** Python 3.11 and Git.
+
 ```bash
+git clone https://github.com/Abdalrahman-Ebrahim/brain-tumor-mri.git
+cd brain-tumor-mri
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -133,44 +183,60 @@ pip install -r requirements.txt
 
 ---
 
-## ▶️ Run the App
+## ▶️ Run Locally
+
+Start the FastAPI server, then open the web interface:
 
 ```bash
-streamlit run app/streamlit_app.py
+python -m uvicorn server.main:app --reload
 ```
 
-Open the URL shown in the terminal (usually `http://localhost:8501`), then upload a brain MRI image.
+Open **http://127.0.0.1:8000** in your browser and upload a scan.
+
+To run the Hugging Face Space interface locally instead:
+
+```bash
+python app.py
+```
 
 ---
 
-## 📓 Notebooks
+## 🚀 Deployment
 
-Run them in this order:
+The project is deployed in two parts:
 
-1. `01_eda.ipynb`: data integrity, image dimensions, and class distribution
-2. `02_preprocessing.ipynb`: transforms and dataset splits
-3. `03_baseline_cnn.ipynb`: baseline CNN training
-4. `04_resnet_training.ipynb`: ResNet18 training (run on Google Colab GPU)
-5. `05_evaluation.ipynb`: test-set evaluation and model comparison
-6. `06_gradcam.ipynb`: Grad-CAM explanations
+1. 🤖 **Model server:** a Hugging Face Space running `app.py` on ZeroGPU, which exposes a `/predict` API.
+2. 🌐 **Website:** the `web/` folder deployed on Vercel. A serverless function (`web/api/predict.js`) forwards uploads to the Space, and the access token stays on the server.
+
+The Space requires a `models/best_resnet18.pth` file, and the web frontend requires the `HF_TOKEN` environment variable on Vercel.
 
 ---
 
-## ⚠️ Known Limitations
+## ⚠️ Limitations
 
-- **Single public dataset.** The model was trained and tested on one dataset. Performance on images from other scanners, hospitals, or protocols is unknown.
-- **Validation is optimistic.** The validation split is a random subset of the training folder, so validation accuracy (98.81%) is higher than test accuracy (95.81%).
-- **Glioma recall gap.** Glioma recall is 98.21% on validation but 84.00% on the test set. This large difference suggests a distribution shift between the two splits, not only a model weakness. Most missed glioma cases were predicted as meningioma or notumor.
-- **Shortcut learning.** Some misclassified cases attend to the skull or image borders, as shown by Grad-CAM.
-- **No patient-level split.** Patient identifiers are not available in the dataset, so images from the same patient may appear in different splits.
-- **Comparison is not isolated.** The CNN and ResNet18 differ in pretraining, learning-rate schedule, and training environment. The comparison shows the full ResNet18 setup performs better, not a single factor.
-- **Not a medical device.** Outputs must never be used for clinical decisions.
-
-**Future work:** targeted glioma improvement through class-weighted loss or targeted augmentation, patient-level splitting, and external validation on other datasets.
+- 📚 **Single public dataset.** Performance on images from other scanners or hospitals is unknown.
+- 🧪 **Optimistic validation.** The validation split comes from the training folder, so validation accuracy (98.81%) is higher than test accuracy (95.81%).
+- 🎯 **Glioma recall gap.** Recall is 98.21% on validation but 84.00% on the test set, which suggests a distribution shift between the two splits.
+- 🔁 **Shortcut learning.** Some errors focus on the skull or image borders, as shown by Grad-CAM.
+- 🧬 **No patient-level split.** Patient identifiers are not available, so images from the same patient may appear in different splits.
+- ⚖️ **Comparison is not isolated.** The two models differ in pretraining, learning-rate schedule, and training environment.
+- 🏥 **Not a medical device.** Outputs must never be used for clinical decisions.
 
 ---
 
-## 👤 Author
+## 🔮 Future Work
 
-**Abdalrahman Ebrahim Hassan**
-GitHub: [@Abdalrahman-Ebrahim](https://github.com/Abdalrahman-Ebrahim)
+- 🎯 Improve glioma recall with class-weighted loss or targeted augmentation
+- 🧬 Use patient-level splitting to prevent leakage
+- 🌍 Validate on external MRI datasets from other sources
+- 🧠 Explore newer architectures such as EfficientNet for comparison
+- 📏 Add uncertainty estimation beyond softmax confidence
+
+---
+
+## 👥 Team
+
+| | Name | Profile |
+|---|---|---|
+| 👨‍💻 | **Abdalrahman Ebrahim Hassan** | [@Abdalrahman-Ebrahim](https://github.com/Abdalrahman-Ebrahim) |
+| 👨‍💻 | **Mostafa Mohamed Atya** | [@mostafa-mohamed2004](https://github.com/mostafa-mohamed2004) |
