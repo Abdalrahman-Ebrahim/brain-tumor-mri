@@ -7,6 +7,7 @@
 Classify brain MRI scans into four categories, and see exactly which regions drove each decision with Grad-CAM heatmaps.
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-brain--tumor--mri--web.vercel.app-0f766e?style=for-the-badge&logo=vercel&logoColor=white)](https://brain-tumor-mri-web.vercel.app)
+[![Video Demo](https://img.shields.io/badge/Video%20Demo-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=XlMD0EZqx4c)
 [![Hugging Face Space](https://img.shields.io/badge/Hugging%20Face-Space-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/spaces/AbdalrahmanGhanam/brain-tumor-mri)
 [![Test Accuracy](https://img.shields.io/badge/Test%20Accuracy-95.81%25-2b5bb5?style=for-the-badge)](#-results)
 
@@ -53,6 +54,8 @@ Classify brain MRI scans into four categories, and see exactly which regions dro
 ---
 
 ## 🖼️ Demo
+
+🎬 **Video walkthrough:** [Watch on YouTube](https://www.youtube.com/watch?v=XlMD0EZqx4c)
 
 ![Prediction result with Grad-CAM explanation](docs/images/prediction.png)
 
